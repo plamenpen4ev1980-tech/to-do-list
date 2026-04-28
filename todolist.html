@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To do List</title>
+    <style>
+        body {
+            background: #1a1a1a;
+            color: #f5f0e8;
+            font-family: Arial;
+            text-align: center;
+            padding: 50px;
+        }
+
+        h1 {
+            color: #f5f0e8;
+        }
+
+        input {
+            background: #2a2a2a;
+            color: #f5f0e8;
+            border: 1px solid #e07b39;
+            padding: 10px;
+            font-size: 16px;
+            border-radius: 10px;
+            width: 300px;
+        }
+
+        button {
+            padding: 8px 15px;
+            font-size: 14px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        #добави {
+            background: #e07b39;
+            color: white;
+            box-shadow: 0px 5px 15px rgba(224, 123, 57, 0.5);
+        }
+
+        .изтрий {
+            background: #e74c3c;
+            color: white;
+            box-shadow: 0px 5px 15px rgba(231, 76, 60, 0.5);
+        }
+
+        .редактирай {
+            background: #2ecc71;
+            color: white;
+            box-shadow: 0px 5px 15px rgba(46, 204, 113, 0.5);
+        }
+
+        li {
+            list-style: none;
+            font-size: 20px;
+            margin: 15px;
+            color: #f5f0e8;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Моите задачи</h1>
+    <input id="поле" type="text" placeholder="Добави задача...">
+    <button id="добави">Добави</button>
+    <ul id="списък"></ul>
+
+    <script>
+        const списък = document.getElementById('списък'); //намираме елементите и ги запазваме в променливи за по-лесен достъп
+        const поле = document.getElementById('поле');
+        const бутон = document.getElementById('добави');
+
+        бутон.addEventListener('click', () => { //чакаме клик на бутона и тогава изпълняваме функцията
+            const задача = поле.value;
+
+            if (задача === '') { //Взема кода от полето и проверява дали е празно. Ако е празно, показва предупреждение и спира изпълнението на функцията
+                alert('Напиши задача първо!');
+                return;
+            } else {
+                const li = document.createElement('li'); //Създава нов елемент от тип li и му задава съдържанието на задачата, както и бутоните за редактиране и изтриване. След това го добавя към списъка и изчиства полето за въвеждане.
+                li.innerHTML = `${задача} <button class="редактирай" onclick="редактирай(this)">✏️</button><button class="изтрий" onclick="this.parentElement.remove();запазиЗадачи()">🗑️</button>`;
+                списък.appendChild(li);
+                поле.value = '';
+                запазиЗадачи();
+            }
+        });
+
+        const редактирай = (бутон) => {
+            const li = бутон.parentElement;
+            const текст = li.firstChild.textContent.trim();
+            поле.value = текст;
+            li.remove();
+            запазиЗадачи();
+        };
+
+        поле.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { //Позволява добавяне на задача чрез натискане на Enter, като симулира клик на бутона за добавяне.
+                бутон.click();
+            }
+        });
+
+        const запазиЗадачи = () => {
+            const задачи = [];
+            document.querySelectorAll('li').forEach(li => {
+                задачи.push(li.firstChild.textContent.trim());
+            });
+            localStorage.setItem('задачи', JSON.stringify(задачи));
+        };
+
+        const заредиЗадачи = () => { //
+            const запазени = JSON.parse(localStorage.getItem('задачи')) || [];
+            запазени.forEach(задача => {
+                const li = document.createElement('li');
+                li.innerHTML = `${задача} <button class="редактирай" onclick="редактирай(this)">✏️</button><button class="изтрий" onclick="this.parentElement.remove();запазиЗадачи()">🗑️</button>`;
+                списък.appendChild(li);
+            });
+        };
+
+        заредиЗадачи();
+    </script>
+
+</body>
+</html>
